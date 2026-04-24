@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore — Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ══ SIDEBAR ════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <div class="logo-text">MediCore</div>
+        <div class="logo-sub">HMS v3.0</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" data-view="dashboard"><span class="nav-icon">📊</span> Dashboard</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Clinical</div>
+      <div class="nav-item" data-view="patients"><span class="nav-icon">👥</span> Patients</div>
+      <div class="nav-item" data-view="appointments"><span class="nav-icon">📅</span> Appointments</div>
+      <div class="nav-item" data-view="doctors"><span class="nav-icon">🩺</span> Doctors</div>
+      <div class="nav-item" data-view="wards"><span class="nav-icon">🛏️</span> Wards & Beds</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Operations</div>
+      <div class="nav-item" data-view="pharmacy"><span class="nav-icon">💊</span> Pharmacy</div>
+      <div class="nav-item" data-view="billing"><span class="nav-icon">💳</span> Billing</div>
+      <div class="nav-item" data-view="lab"><span class="nav-icon">🔬</span> Laboratory</div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">AD</div>
+    <div class="user-info">
+      <div class="user-name">Dr. Admin</div>
+      <div class="user-role">Super Administrator</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" id="globalSearch" placeholder="Search patients, doctors…">
+    </div>
+    <button class="btn btn-primary" id="addBtn">＋ Add New</button>
+  </header>
+
+  <div class="content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card teal"><div class="stat-icon">👥</div><div class="stat-value" id="s-patients">—</div><div class="stat-label">Total Patients</div></div>
+        <div class="stat-card blue"><div class="stat-icon">🩺</div><div class="stat-value" id="s-doctors">—</div><div class="stat-label">Active Doctors</div></div>
+        <div class="stat-card amber"><div class="stat-icon">📅</div><div class="stat-value" id="s-appts">—</div><div class="stat-label">Today's Appointments</div></div>
+        <div class="stat-card green"><div class="stat-icon">🚨</div><div class="stat-value" id="s-critical">—</div><div class="stat-label">Critical Patients</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📅 Today's Schedule</div></div>
+          <div class="card-body"><div class="timeline" id="dash-timeline">Loading…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🆕 Recent Patients</div></div>
+          <div class="card-body" style="padding:0">
+            <table><thead><tr><th>Patient</th><th>Condition</th><th>Status</th></tr></thead>
+            <tbody id="dash-patients"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">💊 Low Stock Alerts</div></div>
+          <div class="card-body" style="padding:0">
+            <table><thead><tr><th>Drug</th><th>Stock</th><th>Status</th></tr></thead>
+            <tbody id="dash-stock"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Revenue Summary</div></div>
+          <div class="card-body">
+            <div style="font-family:'DM Serif Display',serif;font-size:36px;color:var(--accent)" id="dash-revenue">—</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Total collected</div>
+            <div style="margin-top:16px;font-size:13px;color:var(--text-muted)">Pending: <span id="dash-pending" style="color:var(--danger);font-weight:600">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="view" id="view-patients">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search patients…" id="pt-search" oninput="loadPatients()">
+        <select id="pt-status" onchange="loadPatients()">
+          <option value="">All Status</option>
+          <option>Admitted</option><option>Outpatient</option><option>Discharged</option><option>Critical</option>
+        </select>
+        <select id="pt-dept" onchange="loadPatients()">
+          <option value="">All Departments</option>
+          <option>Cardiology</option><option>Neurology</option><option>Orthopedics</option>
+          <option>Pediatrics</option><option>General Medicine</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('patientModal')">＋ Register Patient</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">👥 Patient Registry</div><span id="pt-count" style="font-size:13px;color:var(--text-muted)"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Age/Gender</th><th>Department</th><th>Condition</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="pt-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="view" id="view-appointments">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search appointments…" id="ap-search" oninput="loadAppointments()">
+        <select id="ap-status" onchange="loadAppointments()">
+          <option value="">All Status</option>
+          <option>Scheduled</option><option>Completed</option><option>Cancelled</option><option>Pending</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('apptModal')">＋ New Appointment</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📅 Appointments</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ap-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div class="view" id="view-doctors">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search doctors…" id="dr-search" oninput="loadDoctors()">
+        <select id="dr-spec" onchange="loadDoctors()">
+          <option value="">All Specializations</option>
+          <option>Cardiology</option><option>Neurology</option><option>Orthopedics</option>
+          <option>Pediatrics</option><option>General Medicine</option><option>Dermatology</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('doctorModal')">＋ Add Doctor</button>
+      </div>
+      <div class="doctor-grid" id="dr-grid"></div>
+    </div>
+
+    <!-- WARDS -->
+    <div class="view" id="view-wards">
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="stat-card teal"><div class="stat-icon">✅</div><div class="stat-value" id="w-avail">—</div><div class="stat-label">Available Beds</div></div>
+        <div class="stat-card amber"><div class="stat-icon">🛏️</div><div class="stat-value" id="w-occ">—</div><div class="stat-label">Occupied Beds</div></div>
+      </div>
+      <div id="wards-container"></div>
+    </div>
+
+    <!-- PHARMACY -->
+    <div class="view" id="view-pharmacy">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search medicines…" id="ph-search" oninput="loadPharmacy()">
+        <select id="ph-cat" onchange="loadPharmacy()">
+          <option value="">All Categories</option>
+          <option>Antibiotic</option><option>Analgesic</option><option>Antidiabetic</option><option>Cardiac</option><option>Vitamin</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('pharmaModal')">＋ Add Medicine</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">💊 Medicine Inventory</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Stock</th><th>Unit Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ph-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="view" id="view-billing">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search bills…" id="bi-search" oninput="loadBilling()">
+        <select id="bi-status" onchange="loadBilling()">
+          <option value="">All Status</option>
+          <option>Paid</option><option>Pending</option><option>Overdue</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('billModal')">＋ Generate Bill</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💳 Billing Records</div>
+          <div style="font-size:13px;color:var(--text-muted)">Pending: <span id="bi-pending" style="color:var(--danger);font-weight:600">—</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bill ID</th><th>Patient</th><th>Date</th><th>Services</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bi-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAB -->
+    <div class="view" id="view-lab">
+      <div class="filter-bar">
+        <input type="text" placeholder="🔍 Search lab orders…" id="lb-search" oninput="loadLab()">
+        <select id="lb-status" onchange="loadLab()">
+          <option value="">All Status</option>
+          <option>Pending</option><option>Processing</option><option>Completed</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('labModal')">＋ New Test Order</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔬 Laboratory Orders</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Patient</th><th>Test</th><th>Doctor</th><th>Date</th><th>Priority</th><th>Status</th><th>Result</th><th>Actions</th></tr></thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MODALS ══════════════════════════════════════════════ -->
+
+<!-- Patient Modal -->
+<div class="modal-backdrop" id="patientModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Register Patient</div><button class="modal-close" onclick="closeModal('patientModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>First Name</label><input id="pf-fname" placeholder="Priya"></div>
+        <div class="form-group"><label>Last Name</label><input id="pf-lname" placeholder="Sharma"></div>
+        <div class="form-group"><label>Age</label><input id="pf-age" type="number" placeholder="35"></div>
+        <div class="form-group"><label>Gender</label><select id="pf-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group"><label>Blood Group</label><select id="pf-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="form-group"><label>Phone</label><input id="pf-phone" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label>Department</label><select id="pf-dept"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>General Medicine</option></select></div>
+        <div class="form-group"><label>Assigned Doctor</label><select id="pf-doctor"></select></div>
+        <div class="form-group"><label>Status</label><select id="pf-status"><option>Admitted</option><option>Outpatient</option><option>Critical</option></select></div>
+        <div class="form-group"><label>Condition</label><input id="pf-condition" placeholder="Hypertension"></div>
+        <div class="form-group form-full"><label>Address</label><input id="pf-address" placeholder="Mumbai, Maharashtra"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('patientModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="savePatient()">Register</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-backdrop" id="apptModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Schedule Appointment</div><button class="modal-close" onclick="closeModal('apptModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Patient</label><select id="af-patient"></select></div>
+        <div class="form-group"><label>Doctor</label><select id="af-doctor"></select></div>
+        <div class="form-group"><label>Date</label><input id="af-date" type="date"></div>
+        <div class="form-group"><label>Time</label><input id="af-time" type="time"></div>
+        <div class="form-group"><label>Type</label><select id="af-type"><option>Consultation</option><option>Follow-up</option><option>Emergency</option><option>Surgery</option><option>Lab Review</option></select></div>
+        <div class="form-group"><label>Status</label><select id="af-status"><option>Scheduled</option><option>Pending</option></select></div>
+        <div class="form-group form-full"><label>Notes</label><textarea id="af-notes" placeholder="Any notes…"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('apptModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAppt()">Schedule</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Modal -->
+<div class="modal-backdrop" id="doctorModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Doctor</div><button class="modal-close" onclick="closeModal('doctorModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>First Name</label><input id="df-fname" placeholder="Arun"></div>
+        <div class="form-group"><label>Last Name</label><input id="df-lname" placeholder="Mehta"></div>
+        <div class="form-group"><label>Specialization</label><select id="df-spec"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option><option>General Medicine</option><option>Dermatology</option></select></div>
+        <div class="form-group"><label>Qualification</label><input id="df-qual" placeholder="MBBS, MD"></div>
+        <div class="form-group"><label>Experience (yrs)</label><input id="df-exp" type="number" placeholder="10"></div>
+        <div class="form-group"><label>Phone</label><input id="df-phone" placeholder="+91 99999 00000"></div>
+        <div class="form-group"><label>Availability</label><select id="df-avail"><option>Available</option><option>On Leave</option><option>Off-Duty</option></select></div>
+        <div class="form-group"><label>Shift</label><select id="df-shift"><option>Morning</option><option>Evening</option><option>Night</option><option>Full Day</option></select></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('doctorModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveDoctor()">Add Doctor</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pharmacy Modal -->
+<div class="modal-backdrop" id="pharmaModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Medicine</div><button class="modal-close" onclick="closeModal('pharmaModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Medicine Name</label><input id="mf-name" placeholder="Amoxicillin 500mg"></div>
+        <div class="form-group"><label>Category</label><select id="mf-cat"><option>Antibiotic</option><option>Analgesic</option><option>Antidiabetic</option><option>Cardiac</option><option>Vitamin</option></select></div>
+        <div class="form-group"><label>Stock Quantity</label><input id="mf-stock" type="number" placeholder="100"></div>
+        <div class="form-group"><label>Unit Price (₹)</label><input id="mf-price" type="number" placeholder="12.50"></div>
+        <div class="form-group"><label>Expiry Date</label><input id="mf-expiry" type="month"></div>
+        <div class="form-group"><label>Manufacturer</label><input id="mf-mfr" placeholder="Sun Pharma"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('pharmaModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveMedicine()">Add to Inventory</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bill Modal -->
+<div class="modal-backdrop" id="billModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Generate Bill</div><button class="modal-close" onclick="closeModal('billModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Patient</label><select id="bf-patient"></select></div>
+        <div class="form-group"><label>Date</label><input id="bf-date" type="date"></div>
+        <div class="form-group form-full"><label>Services</label><input id="bf-services" placeholder="Consultation, Lab Tests, Medicines"></div>
+        <div class="form-group"><label>Amount (₹)</label><input id="bf-amount" type="number" placeholder="2500"></div>
+        <div class="form-group"><label>Status</label><select id="bf-status"><option>Pending</option><option>Paid</option></select></div>
+        <div class="form-group"><label>Payment Mode</label><select id="bf-mode"><option>Cash</option><option>Card</option><option>UPI</option><option>Insurance</option></select></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('billModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveBill()">Generate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lab Modal -->
+<div class="modal-backdrop" id="labModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">New Lab Order</div><button class="modal-close" onclick="closeModal('labModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Patient</label><select id="lf-patient"></select></div>
+        <div class="form-group"><label>Doctor</label><select id="lf-doctor"></select></div>
+        <div class="form-group"><label>Test Name</label>
+          <select id="lf-test">
+            <option>Complete Blood Count (CBC)</option><option>Blood Glucose (Fasting)</option>
+            <option>Lipid Profile</option><option>Liver Function Test</option>
+            <option>Kidney Function Test</option><option>Thyroid Profile</option>
+            <option>ECG</option><option>X-Ray Chest</option><option>MRI Brain</option>
+            <option>CT Scan Abdomen</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Priority</label><select id="lf-priority"><option>Routine</option><option>Urgent</option><option>STAT</option></select></div>
+        <div class="form-group form-full"><label>Clinical Notes</label><textarea id="lf-notes" placeholder="Relevant clinical details…"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="closeModal('labModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveLabOrder()">Submit Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Patient Detail Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" style="width:600px">
+    <div class="modal-header"><div class="modal-title" id="detail-title">Patient Details</div><button class="modal-close" onclick="closeModal('detailModal')">✕</button></div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastCt"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
